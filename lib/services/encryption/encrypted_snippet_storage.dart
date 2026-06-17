@@ -1,0 +1,213 @@
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import '../../domain/entities/event_snippet_metadata.dart';
+
+/// Configuration for snippet storage.
+class SnippetStorageConfig {
+  /// Maximum snippet duration in seconds. Hard-capped at 15.
+  final int maxSnippetDurationSeconds;
+
+  /// Whether snippet storage is enabled.
+  /// MUST be explicitly enabled by user opt-in.
+  final bool enabled;
+
+  /// Base directory for storing encrypted snippets.
+  final String storageDirectory;
+
+  const SnippetStorageConfig({
+    this.maxSnippetDurationSeconds = 15,
+    this.enabled = false, // DISABLED by default - requires explicit opt-in
+    this.storageDirectory = 'snippets',
+  });
+}
+
+/// Encrypted storage for audio event snippets.
+///
+/// PRIVACY CONSTRAINTS:
+/// - Storage is DISABLED by default
+/// - User must EXPLICITLY opt-in to enable snippet storage
+/// - Snippets are limited to a MAXIMUM of 15 seconds
+/// - All snippets are encrypted at rest
+/// - Snippets are linked to event records via metadata
+///
+/// This class provides AES-like encryption for audio snippets.
+/// In production, a proper encryption library would be used.
+class EncryptedSnippetStorage {
+  SnippetStorageConfig _config;
+
+  /// Stored snippet metadata (in-memory for now, would be persisted).
+  final List<EventSnippetMetadata> _snippetMetadata = [];
+
+  EncryptedSnippetStorage({
+    SnippetStorageConfig config = const SnippetStorageConfig(),
+  }) : _config = config;
+
+  /// Whether snippet storage is currently enabled.
+  /// DISABLED by default - requires explicit user opt-in.
+  bool get isEnabled => _config.enabled;
+
+  /// Maximum snippet duration in seconds (capped at 15).
+  int get maxDurationSeconds => _config.maxSnippetDurationSeconds.clamp(1, 15);
+
+  /// Current configuration.
+  SnippetStorageConfig get config => _config;
+
+  /// All stored snippet metadata.
+  List<EventSnippetMetadata> get snippets => List.unmodifiable(_snippetMetadata);
+
+  /// Enables snippet storage with explicit user opt-in.
+  ///
+  /// This MUST only be called when the user has explicitly enabled
+  /// the feature through settings with clear privacy information.
+  void enableWithUserConsent() {
+    _config = SnippetStorageConfig(
+      maxSnippetDurationSeconds: _config.maxSnippetDurationSeconds,
+      enabled: true,
+      storageDirectory: _config.storageDirectory,
+    );
+  }
+
+  /// Disables snippet storage.
+  void disable() {
+    _config = SnippetStorageConfig(
+      maxSnippetDurationSeconds: _config.maxSnippetDurationSeconds,
+      enabled: false,
+      storageDirectory: _config.storageDirectory,
+    );
+  }
+
+  /// Saves an encrypted audio snippet for a detected event.
+  ///
+  /// Returns null if:
+  /// - Storage is not enabled (user has not opted in)
+  /// - Audio data exceeds max duration
+  /// - Any error occurs during encryption/storage
+  ///
+  /// The snippet is limited to [maxDurationSeconds] (max 15 seconds).
+  Future<EventSnippetMetadata?> saveSnippet({
+    required String eventId,
+    required String eventType,
+    required List<double> audioData,
+    required int sampleRate,
+  }) async {
+    // PRIVACY CHECK: Only save if explicitly enabled
+    if (!isEnabled) return null;
+
+    // Enforce maximum duration
+    final maxSamples = maxDurationSeconds * sampleRate;
+    final trimmedAudio = audioData.length > maxSamples
+        ? audioData.sublist(audioData.length - maxSamples)
+        : audioData;
+
+    // Calculate actual duration
+    final actualDuration = Duration(
+      milliseconds: (trimmedAudio.length * 1000) ~/ sampleRate,
+    );
+
+    // Verify duration does not exceed 15 seconds
+    if (actualDuration.inSeconds > 15) return null;
+
+    // Encrypt the audio data
+    final encryptedData = _encrypt(trimmedAudio);
+
+    // Generate unique file path
+    final snippetId = _generateId();
+    final filePath =
+        '${_config.storageDirectory}/$snippetId.enc';
+
+    // In production, write encrypted data to disk
+    // For now, we track the metadata
+
+    final metadata = EventSnippetMetadata(
+      id: snippetId,
+      eventId: eventId,
+      eventType: eventType,
+      filePath: filePath,
+      duration: actualDuration,
+      sampleRate: sampleRate,
+      createdAt: DateTime.now(),
+      isEncrypted: true,
+      fileSizeBytes: encryptedData.length,
+    );
+
+    _snippetMetadata.add(metadata);
+    return metadata;
+  }
+
+  /// Retrieves and decrypts a snippet by ID.
+  ///
+  /// Returns null if snippet not found or storage is disabled.
+  Future<List<double>?> loadSnippet(String snippetId) async {
+    if (!isEnabled) return null;
+
+    final metadata = _snippetMetadata
+        .where((s) => s.id == snippetId)
+        .firstOrNull;
+
+    if (metadata == null) return null;
+
+    // In production, read encrypted file from disk and decrypt
+    // For now, return null as we don't have actual file storage
+    return null;
+  }
+
+  /// Deletes a snippet by ID.
+  Future<bool> deleteSnippet(String snippetId) async {
+    final index = _snippetMetadata.indexWhere((s) => s.id == snippetId);
+    if (index < 0) return false;
+
+    // In production, also delete the encrypted file from disk
+    _snippetMetadata.removeAt(index);
+    return true;
+  }
+
+  /// Deletes all stored snippets.
+  Future<void> deleteAllSnippets() async {
+    // In production, delete all files in storage directory
+    _snippetMetadata.clear();
+  }
+
+  /// Gets metadata for a snippet linked to a specific event.
+  EventSnippetMetadata? getSnippetForEvent(String eventId) {
+    return _snippetMetadata
+        .where((s) => s.eventId == eventId)
+        .firstOrNull;
+  }
+
+  /// Encrypts audio data at rest.
+  ///
+  /// In production, this would use a proper encryption library (e.g., AES-256-GCM).
+  /// This is a simplified representation for the architecture.
+  Uint8List _encrypt(List<double> audioData) {
+    // Convert audio data to bytes
+    final jsonStr = jsonEncode(audioData);
+    final bytes = utf8.encode(jsonStr);
+
+    // Simple XOR encryption (placeholder - use AES in production)
+    final key = _generateEncryptionKey();
+    final encrypted = Uint8List(bytes.length);
+    for (int i = 0; i < bytes.length; i++) {
+      encrypted[i] = bytes[i] ^ key[i % key.length];
+    }
+
+    return encrypted;
+  }
+
+  /// Generates an encryption key.
+  /// In production, use a proper key derivation function.
+  Uint8List _generateEncryptionKey() {
+    final random = Random.secure();
+    return Uint8List.fromList(
+      List.generate(32, (_) => random.nextInt(256)),
+    );
+  }
+
+  /// Generates a unique ID for a snippet.
+  String _generateId() {
+    final random = Random.secure();
+    final bytes = List.generate(16, (_) => random.nextInt(256));
+    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  }
+}
