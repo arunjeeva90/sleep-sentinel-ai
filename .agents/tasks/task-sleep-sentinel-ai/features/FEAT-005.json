@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "feat",
   "description": "Implement comprehensive tests (Phase 8) and finalize documentation with updated README (Phase 9). Cover unit tests for domain logic and AI pipeline, widget tests for key UI components, privacy tests verifying no full-night audio storage, and update README with project overview, architecture, and setup guide.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create unit tests in /test/domain/ for all entity validation logic, use case logic, and repository interface contracts",
     "Create unit tests in /test/ai/ for: RollingAudioBuffer (test it never exceeds 30s, properly discards old data), AudioFeatureExtractor (test feature computation on known input), each EventDetector (test detection with mock audio features, test confidence thresholds), RiskScoreEngine (test score computation with various event combinations, test that all risk levels are reachable)",
