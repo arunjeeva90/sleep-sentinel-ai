@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Implement the audio monitoring MVP (Phase 4), event intelligence system (Phase 5), and AI model interfaces (Phase 7). This covers the core audio pipeline, all event detectors, risk scoring, and TFLite model infrastructure.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Implement audio capture service in /lib/ai/audio_capture/: AudioCaptureService that captures 16kHz mono PCM audio, RollingAudioBuffer class that maintains a max 30-second circular buffer, automatic discarding of audio older than buffer window, clear documentation that full-night audio is NEVER saved",
     "Implement feature extraction in /lib/ai/feature_extraction/: AudioFeatureExtractor class computing from 1s windows with 0.5s hop - RMS energy, peak amplitude, zero crossing rate (ZCR), spectral centroid, spectral rolloff, band energy (configurable frequency bands), mel spectrogram placeholder (returns empty/mock data for now), MFCC placeholder (returns empty/mock data for now). Create AudioFeatures data class to hold extracted features.",
@@ -34,5 +34,5 @@
     "Grep for any code that saves full audio buffers to disk without the snippet/opt-in constraint"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 36 files created and verified. flutter analyze passes with 0 errors/warnings (only info-level pre-existing lints from FEAT-003). flutter test passes (1 test). No code path saves full-night audio to disk. RollingAudioBuffer hard-capped at 30s. EncryptedSnippetStorage disabled by default with 15s max. All 6 detectors implemented with confidence 0.0-1.0 output."
 }
