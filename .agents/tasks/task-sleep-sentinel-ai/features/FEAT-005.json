@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-005",
+  "type": "feat",
+  "description": "Implement comprehensive tests (Phase 8) and finalize documentation with updated README (Phase 9). Cover unit tests for domain logic and AI pipeline, widget tests for key UI components, privacy tests verifying no full-night audio storage, and update README with project overview, architecture, and setup guide.",
+  "status": "pending",
+  "steps": [
+    "Create unit tests in /test/domain/ for all entity validation logic, use case logic, and repository interface contracts",
+    "Create unit tests in /test/ai/ for: RollingAudioBuffer (test it never exceeds 30s, properly discards old data), AudioFeatureExtractor (test feature computation on known input), each EventDetector (test detection with mock audio features, test confidence thresholds), RiskScoreEngine (test score computation with various event combinations, test that all risk levels are reachable)",
+    "Create unit tests in /test/services/ for: EncryptedSnippetStorage (test max 15s enforcement, test disabled-by-default behavior), permission service logic",
+    "Create widget tests in /test/widgets/ for key reusable widgets: SleepMetricCard, RiskLevelBadge, SnoreIntensityGraph, SleepTimelineChart - test rendering with sample data, test theming (dark/light)",
+    "Create widget tests in /test/features/ for key screens: Home Dashboard, Sleep Report, Settings - test that they render correctly with demo data, test navigation",
+    "Create privacy-specific tests in /test/privacy/: test that RollingAudioBuffer enforces 30s maximum, test that snippet storage respects the disabled-by-default setting, test that snippet storage enforces 15s maximum, test that no full-night audio file is ever created, test that audio buffer is properly cleared when monitoring stops",
+    "Create integration-style tests in /test/integration/ for the monitoring pipeline: test the flow from audio input to feature extraction to event detection to storage, using mock audio data",
+    "Update /README.md with: project overview and key features, privacy commitment section, architecture overview with reference to docs/architecture_diagrams.md, tech stack list, folder structure explanation, setup and development guide, how to run tests, screenshots section (placeholder), contributing guidelines reference, medical disclaimer, license placeholder",
+    "Ensure all tests pass with flutter test"
+  ],
+  "acceptance_criteria": [
+    "flutter test runs and all tests pass",
+    "At least 5 unit tests for the AI/audio pipeline",
+    "At least 3 widget tests for UI components",
+    "At least 3 privacy-specific tests that verify: 30s buffer limit, snippet disabled by default, 15s snippet limit",
+    "Integration test for monitoring pipeline exists",
+    "README.md is comprehensive with setup instructions, architecture overview, and privacy section",
+    "flutter analyze still passes with no errors"
+  ],
+  "verification": [
+    "Run flutter test and confirm all tests pass",
+    "Run flutter analyze and confirm no errors",
+    "Count test files to ensure adequate coverage"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

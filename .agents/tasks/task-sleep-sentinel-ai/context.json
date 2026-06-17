@@ -1,0 +1,16 @@
+{
+  "project_type": "Flutter mobile application (Android-first) with on-device AI",
+  "language": "Dart/Flutter",
+  "build_system": "Flutter SDK with pub package manager",
+  "test_framework": "Flutter test framework (flutter test), widget tests, integration tests",
+  "build_command": "flutter analyze && flutter build apk --debug",
+  "test_command": "flutter test",
+  "verification_instructions": "Run flutter analyze to check for errors. Run flutter test for unit/widget tests. Check that no full-night audio storage code exists.",
+  "snapshot_or_generated_files": "Generated Drift/SQLite code, generated JSON serialization code (if using json_serializable), generated route code",
+  "setup_instructions": "Install Flutter SDK, add to PATH, run flutter doctor, then flutter pub get in project root",
+  "environment_constraints": "No physical Android device available. Cannot run the app on device. Verification limited to flutter analyze, flutter test, and static analysis. Flutter SDK needs to be installed first.",
+  "contribution_requirements": "Privacy-first: never record full night audio. Medical safety: use screening language only. Clean architecture with separation of concerns.",
+  "key_patterns": "Clean architecture (domain/data/presentation layers), feature-first folder structure, repository pattern, use cases, entities",
+  "relevant_files": [],
+  "directory_structure": "Greenfield - will create: /lib/app, /lib/core, /lib/features, /lib/domain, /lib/data, /lib/ai, /lib/services, /lib/visualization, /lib/widgets, /docs, /.kiro/specs, /.kiro/steering"
+}

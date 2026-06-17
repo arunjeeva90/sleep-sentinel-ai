@@ -1,0 +1,7 @@
+{
+  "task_id": "task-sleep-sentinel-ai",
+  "task_description": "Build the Sleep Sentinel AI Flutter app - a privacy-first AI sleep monitoring application that detects snoring, suspected breathing disturbances, wake events, and sleep-quality patterns using on-device audio intelligence without recording full-night audio. Covers specifications, documentation, Flutter app skeleton, design system, UI, monitoring MVP, event intelligence, AI model interfaces, tests, and README.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005"],
+  "blocked_reason": null
+}
