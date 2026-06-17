@@ -12,6 +12,6 @@ void main() {
     );
 
     expect(find.text('Sleep Sentinel AI'), findsOneWidget);
-    expect(find.text('Home Dashboard'), findsOneWidget);
+    expect(find.text('Ready for tonight?'), findsOneWidget);
   });
 }

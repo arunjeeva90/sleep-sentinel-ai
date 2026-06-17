@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Implement the design system and full UI for all screens. This covers Phase 3 (Design System and UI) with reusable widgets, all screen implementations with proper layouts, charts, and the premium health-tech aesthetic. Also covers Phase 6 (Reports UI) screens.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create reusable widget library in /lib/widgets/: SleepMetricCard (displays a metric with icon, value, label, optional trend indicator), RiskLevelBadge (Low/Moderate/High with appropriate colors - green/amber/red), SnoreIntensityGraph (bar or line chart showing snore intensity over time), SleepTimelineChart (horizontal timeline showing sleep stages, events, wake periods), EventMarker (visual indicator on timeline for detected events), ConfidenceIndicator (shows AI confidence level), GradientCard (card with gradient background for premium feel), AnimatedCounter (animated number display for metrics)",
     "Implement Onboarding screen in /lib/features/onboarding/: multi-step onboarding explaining app purpose, privacy commitment (no full-night recording), permissions needed, with illustrations/icons and smooth page transitions",
