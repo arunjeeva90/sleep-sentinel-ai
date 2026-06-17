@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Install Flutter SDK, create the Flutter project with clean architecture folder structure, add all dependencies to pubspec.yaml, set up routing, theming (dark/light mode), basic screen shells, local DB schema with Drift, settings model, and demo data. This covers Phase 2 of the requirements.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Install Flutter SDK on the system: download Flutter SDK stable channel, extract, add to PATH, run flutter doctor",
     "Create Flutter project using flutter create with package name com.sleepsentinel.ai in the repository root (or restructure after creation to match repo root)",
