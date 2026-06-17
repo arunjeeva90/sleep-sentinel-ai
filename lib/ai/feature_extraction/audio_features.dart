@@ -28,12 +28,23 @@ class AudioFeatures extends Equatable {
   /// Keys are band labels (e.g., "low", "mid", "high"), values are energy.
   final Map<String, double> bandEnergy;
 
-  /// Mel spectrogram representation (placeholder - returns empty for now).
-  /// Will contain mel-frequency band energies when implemented.
+  /// Mel spectrogram representation.
+  ///
+  /// Currently returns an empty list as a placeholder. This field is reserved
+  /// for future TFLite model integration, where a mel-scale filterbank will be
+  /// applied to the FFT output to produce mel-frequency band energies. The
+  /// planned implementation will compute 40 mel bands per frame using the
+  /// on-device TFLite inference pipeline (see lib/ai/tflite/).
   final List<List<double>> melSpectrogram;
 
-  /// MFCC (Mel-Frequency Cepstral Coefficients) placeholder.
-  /// Will contain MFCC values when implemented.
+  /// MFCC (Mel-Frequency Cepstral Coefficients).
+  ///
+  /// Currently returns an empty list as a placeholder. This field is reserved
+  /// for future TFLite model integration, where 13 MFCCs will be derived from
+  /// the mel spectrogram via DCT (Discrete Cosine Transform). MFCCs provide a
+  /// compact representation of the spectral envelope and are expected to improve
+  /// snore/gasp classification accuracy when the TFLite model is integrated
+  /// (see lib/ai/tflite/ for the inference infrastructure).
   final List<double> mfcc;
 
   /// Timestamp of the window start.

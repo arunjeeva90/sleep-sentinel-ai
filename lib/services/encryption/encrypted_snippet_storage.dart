@@ -40,6 +40,15 @@ class EncryptedSnippetStorage {
   /// Stored snippet metadata (in-memory for now, would be persisted).
   final List<EventSnippetMetadata> _snippetMetadata = [];
 
+  /// Encryption keys stored per snippet ID for decryption.
+  /// In production, these would be stored in the platform keystore
+  /// (Android Keystore / iOS Keychain) rather than in-memory.
+  final Map<String, Uint8List> _encryptionKeys = {};
+
+  /// Encrypted data stored per snippet ID (in-memory for now).
+  /// In production, this would be persisted to encrypted files on disk.
+  final Map<String, Uint8List> _encryptedData = {};
+
   EncryptedSnippetStorage({
     SnippetStorageConfig config = const SnippetStorageConfig(),
   }) : _config = config;
@@ -109,16 +118,22 @@ class EncryptedSnippetStorage {
     // Verify duration does not exceed 15 seconds
     if (actualDuration.inSeconds > 15) return null;
 
-    // Encrypt the audio data
-    final encryptedData = _encrypt(trimmedAudio);
+    // Encrypt the audio data (key is stored for later decryption)
+    final key = _generateEncryptionKey();
+    final encryptedData = _encrypt(trimmedAudio, key);
 
     // Generate unique file path
     final snippetId = _generateId();
     final filePath =
         '${_config.storageDirectory}/$snippetId.enc';
 
-    // In production, write encrypted data to disk
-    // For now, we track the metadata
+    // Store the encryption key for this snippet.
+    // In production, this would be stored in the platform keystore
+    // (Android Keystore / iOS Keychain).
+    _encryptionKeys[snippetId] = key;
+
+    // Store encrypted data (in production, written to disk).
+    _encryptedData[snippetId] = encryptedData;
 
     final metadata = EventSnippetMetadata(
       id: snippetId,
@@ -138,7 +153,7 @@ class EncryptedSnippetStorage {
 
   /// Retrieves and decrypts a snippet by ID.
   ///
-  /// Returns null if snippet not found or storage is disabled.
+  /// Returns null if snippet not found, storage is disabled, or key is missing.
   Future<List<double>?> loadSnippet(String snippetId) async {
     if (!isEnabled) return null;
 
@@ -148,15 +163,23 @@ class EncryptedSnippetStorage {
 
     if (metadata == null) return null;
 
-    // In production, read encrypted file from disk and decrypt
-    // For now, return null as we don't have actual file storage
-    return null;
+    final key = _encryptionKeys[snippetId];
+    final encrypted = _encryptedData[snippetId];
+
+    if (key == null || encrypted == null) return null;
+
+    // Decrypt using the stored key
+    return _decrypt(encrypted, key);
   }
 
   /// Deletes a snippet by ID.
   Future<bool> deleteSnippet(String snippetId) async {
     final index = _snippetMetadata.indexWhere((s) => s.id == snippetId);
     if (index < 0) return false;
+
+    // Remove encryption key and encrypted data
+    _encryptionKeys.remove(snippetId);
+    _encryptedData.remove(snippetId);
 
     // In production, also delete the encrypted file from disk
     _snippetMetadata.removeAt(index);
@@ -165,6 +188,10 @@ class EncryptedSnippetStorage {
 
   /// Deletes all stored snippets.
   Future<void> deleteAllSnippets() async {
+    // Remove all keys and encrypted data
+    _encryptionKeys.clear();
+    _encryptedData.clear();
+
     // In production, delete all files in storage directory
     _snippetMetadata.clear();
   }
@@ -180,19 +207,34 @@ class EncryptedSnippetStorage {
   ///
   /// In production, this would use a proper encryption library (e.g., AES-256-GCM).
   /// This is a simplified representation for the architecture.
-  Uint8List _encrypt(List<double> audioData) {
+  Uint8List _encrypt(List<double> audioData, Uint8List key) {
     // Convert audio data to bytes
     final jsonStr = jsonEncode(audioData);
     final bytes = utf8.encode(jsonStr);
 
     // Simple XOR encryption (placeholder - use AES in production)
-    final key = _generateEncryptionKey();
     final encrypted = Uint8List(bytes.length);
     for (int i = 0; i < bytes.length; i++) {
       encrypted[i] = bytes[i] ^ key[i % key.length];
     }
 
     return encrypted;
+  }
+
+  /// Decrypts encrypted audio data using the stored key.
+  ///
+  /// In production, this would use AES-256-GCM decryption.
+  List<double> _decrypt(Uint8List encryptedData, Uint8List key) {
+    // XOR decryption (symmetric with encryption)
+    final decrypted = Uint8List(encryptedData.length);
+    for (int i = 0; i < encryptedData.length; i++) {
+      decrypted[i] = encryptedData[i] ^ key[i % key.length];
+    }
+
+    // Convert bytes back to audio data
+    final jsonStr = utf8.decode(decrypted);
+    final List<dynamic> decoded = jsonDecode(jsonStr);
+    return decoded.map((v) => (v as num).toDouble()).toList();
   }
 
   /// Generates an encryption key.
