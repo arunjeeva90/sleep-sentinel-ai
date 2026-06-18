@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Implement the audio monitoring MVP (Phase 4), event intelligence system (Phase 5), and AI model interfaces (Phase 7). This covers the core audio pipeline, all event detectors, risk scoring, and TFLite model infrastructure.",
+  "status": "completed",
+  "steps": [
+    "Implement audio capture service in /lib/ai/audio_capture/: AudioCaptureService that captures 16kHz mono PCM audio, RollingAudioBuffer class that maintains a max 30-second circular buffer, automatic discarding of audio older than buffer window, clear documentation that full-night audio is NEVER saved",
+    "Implement feature extraction in /lib/ai/feature_extraction/: AudioFeatureExtractor class computing from 1s windows with 0.5s hop - RMS energy, peak amplitude, zero crossing rate (ZCR), spectral centroid, spectral rolloff, band energy (configurable frequency bands), mel spectrogram placeholder (returns empty/mock data for now), MFCC placeholder (returns empty/mock data for now). Create AudioFeatures data class to hold extracted features.",
+    "Implement event detection system in /lib/ai/event_detection/: base EventDetector interface, SnoreEventDetector (detects snoring based on periodic patterns in band energy and spectral features, outputs SnoreEvent with intensity/duration/confidence), GaspChokeEventDetector (detects sudden high-energy events with specific spectral signatures, outputs SuspectedBreathingDisturbance), SilencePauseDetector (detects abnormal silence gaps that may indicate breathing pauses, outputs SuspectedBreathingDisturbance), MovementWakeDetector (detects movement/wake events from audio artifacts, outputs WakeEvent), BreathingDisturbancePatternDetector (meta-detector that looks at patterns of silence+gasp sequences, elevates confidence when multiple indicators align), SleepWakeEstimator (estimates sleep/wake state from audio activity patterns)",
+    "Implement risk scoring in /lib/ai/risk_scoring/: RiskScoreEngine that combines - suspected disturbance count, snoring burden (total minutes), snoring intensity (average/peak), pattern analysis (regularity of events), wake count, morning symptom correlation. Output: RiskLevel enum (Low/Moderate/High) with numeric score and contributing factors list. Include disclaimer text generation.",
+    "Implement foreground service wrapper in /lib/services/foreground_service/: Android foreground service notification setup for background monitoring, service lifecycle management (start/stop), keep-alive during monitoring",
+    "Implement permission handling in /lib/services/permissions/: microphone permission request flow, notification permission, battery optimization exemption request",
+    "Implement event snippet storage in /lib/services/encryption/: EncryptedSnippetStorage that saves max 15s audio clips around detected events ONLY when user has explicitly enabled this feature (disabled by default), encryption at rest, metadata linking to event records",
+    "Implement monitoring orchestrator in /lib/features/monitoring/: MonitoringService that coordinates audio capture -> feature extraction -> event detection -> storage pipeline, manages session lifecycle (start/stop), emits real-time events for UI updates, enforces privacy constraints (buffer limits, no full recording)",
+    "Implement TFLite model infrastructure in /lib/ai/tflite/: TFLiteModelWrapper (loads and runs TFLite models), ModelInput/ModelOutput classes, preprocessing pipeline for audio features to model input format. In /lib/ai/model_registry/: ModelRegistry (registers available models, tracks versions), ModelMetadata (version, accuracy metrics, input/output specs), mock models that return plausible results for testing without real trained models",
+    "Create confidence scoring system: each detector outputs a confidence value 0.0-1.0, implement threshold configuration, implement false-positive marking that feeds back to adjust thresholds over time",
+    "Implement event timeline assembly in /lib/features/events/: EventTimelineService that assembles all events from a session into a chronological timeline with proper grouping and gap analysis"
+  ],
+  "acceptance_criteria": [
+    "RollingAudioBuffer never exceeds 30 seconds of audio data",
+    "No code path exists that saves full-night audio to persistent storage",
+    "All 6 event detectors are implemented with the specified interfaces",
+    "RiskScoreEngine produces Low/Moderate/High with contributing factors",
+    "Snippet storage is disabled by default and requires explicit opt-in",
+    "Snippets are limited to max 15 seconds",
+    "Feature extraction computes all specified features from audio windows",
+    "TFLite model wrapper can load and run mock models",
+    "Model registry tracks model versions and metadata",
+    "flutter analyze passes with no errors"
+  ],
+  "verification": [
+    "Run flutter analyze and confirm no errors",
+    "Run flutter test and confirm any tests pass",
+    "Grep for any code that saves full audio buffers to disk without the snippet/opt-in constraint"
+  ],
+  "blocked_reason": null,
+  "findings": "All 36 files created and verified. flutter analyze passes with 0 errors/warnings (only info-level pre-existing lints from FEAT-003). flutter test passes (1 test). No code path saves full-night audio to disk. RollingAudioBuffer hard-capped at 30s. EncryptedSnippetStorage disabled by default with 15s max. All 6 detectors implemented with confidence 0.0-1.0 output."
+}

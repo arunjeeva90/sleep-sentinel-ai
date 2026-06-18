@@ -1,0 +1,39 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Implement the design system and full UI for all screens. This covers Phase 3 (Design System and UI) with reusable widgets, all screen implementations with proper layouts, charts, and the premium health-tech aesthetic. Also covers Phase 6 (Reports UI) screens.",
+  "status": "completed",
+  "steps": [
+    "Create reusable widget library in /lib/widgets/: SleepMetricCard (displays a metric with icon, value, label, optional trend indicator), RiskLevelBadge (Low/Moderate/High with appropriate colors - green/amber/red), SnoreIntensityGraph (bar or line chart showing snore intensity over time), SleepTimelineChart (horizontal timeline showing sleep stages, events, wake periods), EventMarker (visual indicator on timeline for detected events), ConfidenceIndicator (shows AI confidence level), GradientCard (card with gradient background for premium feel), AnimatedCounter (animated number display for metrics)",
+    "Implement Onboarding screen in /lib/features/onboarding/: multi-step onboarding explaining app purpose, privacy commitment (no full-night recording), permissions needed, with illustrations/icons and smooth page transitions",
+    "Implement Health Profile screen in /lib/features/profile/: form for age, weight, height, known conditions (checkboxes for sleep apnea history, snoring history, etc.), medications, with save functionality",
+    "Implement Home Dashboard in /lib/features/monitoring/ or dedicated home feature: last night summary card, current risk level, quick start monitoring button, recent trends mini-chart, streak/consistency indicator, tips section",
+    "Implement Monitoring screen in /lib/features/monitoring/: active monitoring UI with real-time indicators (listening animation, elapsed time, events detected count, current audio level visualization), stop button, privacy indicator showing 'Audio not being recorded'",
+    "Implement Room Calibration screen in /lib/features/calibration/: ambient noise level measurement UI, guidance text, progress indicator, results display with pass/fail for environment suitability",
+    "Implement Morning Check-in screen in /lib/features/sleep_report/ or check-in feature: how did you sleep rating (1-5 faces/stars), woke up feeling (refreshed/tired/groggy/headache), remembered waking count, subjective snoring awareness, notes field",
+    "Implement Sleep Report screen in /lib/features/sleep_report/: nightly report with SleepTimelineChart, event summary (snoring episodes count/duration, suspected disturbances, wake events), risk level assessment with disclaimer, metric cards grid, comparison to previous nights",
+    "Implement Trends screen in /lib/features/trends/: 7-night and 30-night trend charts using fl_chart, snoring trend line, disturbance frequency, sleep quality score over time, filterable by metric, date range selector",
+    "Implement Event Details screen in /lib/features/events/: individual event view with timestamp, type, duration, confidence level, waveform visualization placeholder, option to mark as false positive, snippet playback button (if snippet was saved)",
+    "Implement Settings screen in /lib/features/settings/: toggle for dark/light mode, monitoring sensitivity slider, enable/disable event snippets (with clear privacy warning), notification preferences, data export, clear all data, about/privacy policy links",
+    "Implement Doctor Report Export screen in /lib/features/doctor_export/: report preview, date range selector, what to include checkboxes, export as PDF button, share functionality, clear medical disclaimer on report",
+    "Add proper transitions and animations between screens using go_router transitions",
+    "Ensure all screens work with demo data and display meaningful sample content"
+  ],
+  "acceptance_criteria": [
+    "All reusable widgets are implemented and can be instantiated without errors",
+    "All 11 screens have full UI implementations (not just placeholders)",
+    "Dark mode uses the specified palette: deep navy background, soft blue gradients, violet accents, cyan highlights",
+    "Light mode provides appropriate contrast and readability",
+    "Charts display sample data correctly using fl_chart",
+    "Medical disclaimers are present on risk-related screens",
+    "Privacy indicators are visible during monitoring",
+    "flutter analyze passes with no errors"
+  ],
+  "verification": [
+    "Run flutter analyze and confirm no errors",
+    "Run flutter test to ensure no compilation errors",
+    "Verify all screen files exist in their respective feature folders"
+  ],
+  "blocked_reason": null,
+  "findings": "All 8 reusable widgets and 11 screens fully implemented. flutter analyze shows 0 errors (38 info-level suggestions for prefer_const_constructors which are not errors). flutter test passes (1 test). Used withOpacity() instead of withValues() since Flutter 3.24.5 does not have the withValues method. All screens use DemoDataProvider sample data and navigate via go_router. Medical disclaimers present on Sleep Report and Doctor Export screens. Privacy indicator visible on Monitoring screen."
+}

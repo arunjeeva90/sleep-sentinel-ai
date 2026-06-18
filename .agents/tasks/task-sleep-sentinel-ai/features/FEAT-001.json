@@ -1,0 +1,43 @@
+{
+  "id": "FEAT-001",
+  "type": "docs",
+  "description": "Create all specification documents, steering files, and documentation as specified in Phase 1. This includes requirements, design, tasks specs under /.kiro/specs/sleep-sentinel-ai/, steering files under /.kiro/steering/, and documentation under /docs/.",
+  "status": "completed",
+  "steps": [
+    "Create /.kiro/specs/sleep-sentinel-ai/requirements.md with full requirements covering: features (snoring detection, breathing disturbance detection, wake events, sleep quality patterns, risk scoring, reports), privacy requirements (rolling buffer only, no full-night audio, max 15s snippets opt-in disabled by default, on-device processing), medical safety (screening language, disclaimers, no diagnosis), AI pipeline (audio capture, feature extraction, event detection, risk scoring), UI screens (onboarding, health profile, home dashboard, monitoring, room calibration, morning check-in, sleep report, trends, event details, settings, doctor report export), and all data models listed in the requirements",
+    "Create /.kiro/specs/sleep-sentinel-ai/design.md with clean architecture layers (presentation/domain/data/AI), audio pipeline design (16kHz mono PCM, 1s windows, 0.5s hop, 30s max rolling buffer), feature extraction (RMS, peak amplitude, ZCR, spectral centroid/rolloff, band energy, mel spectrogram placeholder, MFCC placeholder), event detection system, storage design (SQLite/Drift, encrypted snippets), privacy architecture, risk scoring engine design",
+    "Create /.kiro/specs/sleep-sentinel-ai/tasks.md with implementation tasks organized by phase matching the 9 phases in the requirements",
+    "Create /.kiro/steering/product.md with product direction: privacy-first AI sleep monitoring, Android-first Flutter, screening not diagnosis, on-device processing, premium health-tech feel",
+    "Create /.kiro/steering/privacy.md with privacy constraints: no full-night audio recording, rolling buffer max 30s, event snippets max 15s opt-in disabled by default, raw audio discarded after processing, on-device only, no cloud upload of audio",
+    "Create /.kiro/steering/medical_safety.md with medical safety wording rules: use 'suspected', 'possible', 'screening estimate', 'consider professional evaluation'; never use 'confirmed', 'diagnosed', 'you stopped breathing'; always include disclaimers; not a medical device",
+    "Create /.kiro/steering/architecture.md with code architecture: clean architecture layers, feature-first organization, repository pattern, use cases, dependency injection, specific folder structure (/lib/app, /lib/core, /lib/features, /lib/domain, /lib/data, /lib/ai, /lib/services, /lib/visualization, /lib/widgets)",
+    "Create /.kiro/steering/testing.md with testing philosophy: unit tests for domain logic, widget tests for UI, integration tests for flows, privacy tests verifying no full-night audio stored, mock AI models for testing",
+    "Create /.kiro/steering/ui_ux.md with UI/UX quality: dark mode (deep navy, soft blue gradients, violet accents, cyan highlights), light mode, amber for moderate risk, red for high risk only, modern calm medical-tech aesthetic, premium health-tech feel",
+    "Create /.kiro/steering/ai_model_boundaries.md with AI model safety: on-device only, no cloud inference, model versioning, confidence thresholds, false positive handling, model metadata tracking, TFLite format",
+    "Create /docs/requirements.md with user-facing requirements documentation",
+    "Create /docs/design.md with architecture and design documentation",
+    "Create /docs/privacy.md with privacy policy and technical privacy documentation",
+    "Create /docs/medical_safety.md with medical safety guidelines and disclaimer documentation",
+    "Create /docs/ai_model_card.md with AI model card: model purpose, training data description, performance metrics, limitations, ethical considerations, intended use",
+    "Create /docs/validation_plan.md with validation approach: how to validate detection accuracy, privacy compliance testing, user acceptance criteria",
+    "Create /docs/ui_design_system.md with design system: color palette (hex values), typography scale, spacing, component catalog (SleepMetricCard, RiskLevelBadge, SnoreIntensityGraph, SleepTimelineChart, etc.)",
+    "Create /docs/architecture_diagrams.md with Mermaid diagrams: system overview, audio pipeline flow, event detection flow, data flow, clean architecture layers, storage schema"
+  ],
+  "acceptance_criteria": [
+    "All 18 files listed in the requirements exist with substantive content",
+    "Requirements doc covers all features, privacy, medical safety, AI pipeline, UI screens, data models",
+    "Design doc includes clean architecture layers and audio pipeline specifications",
+    "Steering files provide clear actionable rules for development",
+    "Docs folder contains user-facing documentation",
+    "Architecture diagrams doc contains valid Mermaid diagram syntax",
+    "Privacy docs clearly state no full-night audio recording policy",
+    "Medical safety docs use correct screening language"
+  ],
+  "verification": [
+    "Check all 18 files exist with ls",
+    "Verify each file has substantive content (not empty stubs)",
+    "Verify Mermaid diagram syntax in architecture_diagrams.md"
+  ],
+  "blocked_reason": null,
+  "findings": "All 18 files created with substantive content. Architecture diagrams contain 9 valid Mermaid diagram blocks. Privacy constraints and medical safety language requirements documented throughout. No build/test verification needed as this is a documentation-only feature."
+}

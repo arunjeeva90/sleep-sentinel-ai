@@ -1,0 +1,40 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Install Flutter SDK, create the Flutter project with clean architecture folder structure, add all dependencies to pubspec.yaml, set up routing, theming (dark/light mode), basic screen shells, local DB schema with Drift, settings model, and demo data. This covers Phase 2 of the requirements.",
+  "status": "completed",
+  "steps": [
+    "Install Flutter SDK on the system: download Flutter SDK stable channel, extract, add to PATH, run flutter doctor",
+    "Create Flutter project using flutter create with package name com.sleepsentinel.ai in the repository root (or restructure after creation to match repo root)",
+    "Set up the complete folder structure: /lib/app (router, theme, app.dart), /lib/core (constants, errors, utils, privacy, theme), /lib/features (onboarding, profile, monitoring, calibration, sleep_report, trends, events, settings, doctor_export, demo_mode - each with presentation/widgets/pages subfolders), /lib/domain (entities, repositories, usecases), /lib/data (datasources, repositories, models, local_db), /lib/ai (audio_capture, feature_extraction, event_detection, risk_scoring, tflite, model_registry), /lib/services (permissions, foreground_service, encryption, pdf_export, sensors, notifications), /lib/visualization (charts, painters, animations), /lib/widgets (common reusable widgets)",
+    "Add dependencies to pubspec.yaml: flutter_riverpod or provider for state management, go_router for routing, drift + sqlite3_flutter_libs for local DB, fl_chart for charts, permission_handler, flutter_local_notifications, path_provider, intl, equatable, freezed_annotation + freezed + build_runner + json_serializable for code generation, pdf for PDF export, share_plus, flutter_sound or record package for audio, tflite_flutter for model inference",
+    "Create theme system in /lib/core/theme/: app_colors.dart (deep navy #0A1128, soft blue #1B2838, violet #6C63FF, cyan #00BCD4, amber #FFC107, red #FF5252, surface colors, text colors), app_typography.dart (scale from display to caption), app_theme.dart (ThemeData for dark and light mode with the specified palette)",
+    "Set up go_router in /lib/app/router.dart with routes for all screens: onboarding, health_profile, home_dashboard, monitoring, room_calibration, morning_checkin, sleep_report, trends, event_details, settings, doctor_report_export",
+    "Create all domain entities in /lib/domain/entities/: UserProfile, SleepSession, AudioEvent, SnoreEvent, SuspectedBreathingDisturbance, WakeEvent, MovementEvent, MorningCheckIn, NightlySleepReport, TrendSummary, AppSettings, EventSnippetMetadata, ModelMetadata, ModelInferenceResult, DoctorReport - using Dart classes with appropriate fields",
+    "Create Drift database schema in /lib/data/local_db/ with tables matching the entities, including migrations setup",
+    "Create repository interfaces in /lib/domain/repositories/ and implementations in /lib/data/repositories/",
+    "Create basic screen shells (placeholder pages) for all screens in their feature folders with proper navigation working",
+    "Create AppSettings model with defaults: snippets disabled, dark mode on, monitoring sensitivity medium, notification preferences",
+    "Create demo mode with sample data: fake sleep sessions, fake events, fake reports that can be used to demonstrate the UI without actual monitoring",
+    "Set up the main.dart entry point with proper initialization: database setup, dependency injection, theme, router"
+  ],
+  "acceptance_criteria": [
+    "flutter analyze passes with no errors (warnings acceptable)",
+    "flutter test runs without crashes (even if no tests yet)",
+    "All folder structure directories exist",
+    "pubspec.yaml contains all required dependencies",
+    "Dark and light themes are properly defined with the specified color palette",
+    "Router has routes for all 11 screens",
+    "All 15 domain entities are defined",
+    "Database schema is defined with Drift",
+    "Demo data provider exists with sample data"
+  ],
+  "verification": [
+    "Run flutter pub get and confirm no dependency resolution errors",
+    "Run flutter analyze and confirm no errors",
+    "Verify folder structure with find command",
+    "Verify all entity files exist"
+  ],
+  "blocked_reason": null,
+  "findings": "Flutter SDK 3.24.5 installed to /opt/flutter. All dependencies resolved successfully via flutter pub get. flutter analyze passes with zero issues. flutter test passes (1 test). Database schema uses a non-generated approach (tables.dart + database.dart) to avoid requiring build_runner execution in CI. The .g.dart pattern is in .gitignore - run `dart run build_runner build` locally to generate full Drift query code. Package name is com.sleepsentinel.sleep_sentinel_ai (flutter create uses org + project name). Android SDK not fully configured but not needed for analysis/testing."
+}
